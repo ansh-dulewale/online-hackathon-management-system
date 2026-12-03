@@ -5,6 +5,7 @@ import { Routes, Route } from 'react-router'
 import LandingPage from './pages/LandingPage'
 import Footer from './Components/Footer'
 import ParticipantDashboard from './pages/participant/ParticipantDashboard';
+import BrowseHackathons from './pages/participant/BrowseHackathons';
 
 function App() {
   return (
@@ -15,6 +16,10 @@ function App() {
         <Route
           path="/participant/dashboard"
           element={<ParticipantDashboard />}
+        />
+        <Route
+          path="/participant/hackathons"
+          element={<BrowseHackathons />}
         />
       </Routes>
       <Footer />

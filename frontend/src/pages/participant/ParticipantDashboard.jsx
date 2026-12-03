@@ -1,7 +1,6 @@
-
 function ParticipantDashboard() {
   // Temporary sample data for designing the dashboard.
-  // Later, we will get this information from the Spring Boot backend.
+  // We will get this information from the Spring Boot backend.
   const participant = {
     name: "Participant",
     registeredHackathons: 3,

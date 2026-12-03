@@ -6,6 +6,7 @@ import LandingPage from './pages/LandingPage'
 import Footer from './Components/Footer'
 import ParticipantDashboard from './pages/participant/ParticipantDashboard';
 import BrowseHackathons from './pages/participant/BrowseHackathons';
+import HackathonDetails from './pages/participant/HackathonDetails';
 
 function App() {
   return (
@@ -20,6 +21,10 @@ function App() {
         <Route
           path="/participant/hackathons"
           element={<BrowseHackathons />}
+        />
+        <Route
+          path="/participant/hackathons/:id"
+          element={<HackathonDetails />}
         />
       </Routes>
       <Footer />

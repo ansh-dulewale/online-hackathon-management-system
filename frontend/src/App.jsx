@@ -14,6 +14,7 @@ import RegisterPage from './pages/RegisterPage';
 import ParticipantDashboard from './pages/participant/ParticipantDashboard';
 import BrowseHackathons from './pages/participant/BrowseHackathons';
 import HackathonDetails from './pages/participant/HackathonDetails';
+import ProfilePage from './pages/Profile/ProfilePage';
 
 function App() {
   return (
@@ -41,6 +42,9 @@ function App() {
           path="/participant/hackathons/:id"
           element={<HackathonDetails />}
         />
+
+        {/* Profile */}
+        <Route path="/profile" element={<ProfilePage/>}/>
       </Routes>
 
       <Footer />

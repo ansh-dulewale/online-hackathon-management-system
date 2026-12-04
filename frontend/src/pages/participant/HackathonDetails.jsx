@@ -1,0 +1,291 @@
+
+import { useParams, Link } from "react-router";
+
+function HackathonDetails() {
+
+  // Read the hackathon ID from the URL
+  const { id } = useParams();
+
+  // Temporary sample hackathon data
+  const hackathons = [
+    {
+      id: 1,
+      title: "AI Innovation Challenge",
+      category: "Artificial Intelligence",
+      description:
+        "Build innovative solutions using Artificial Intelligence to solve real-world problems.",
+      eligibility: "Open to college students",
+      registrationFee: 500,
+      registrationStart: "2026-12-01",
+      registrationEnd: "2026-12-20",
+      hackathonStart: "2027-01-05",
+      hackathonEnd: "2027-01-07",
+      teamSizeMin: 2,
+      teamSizeMax: 4,
+      status: "Upcoming",
+      rules: [
+        "Participants must follow the hackathon guidelines.",
+        "Teams must contain 2 to 4 members.",
+        "Projects must be submitted before the deadline.",
+        "Plagiarism is strictly prohibited.",
+      ],
+    },
+    {
+      id: 2,
+      title: "Web Development Hackathon",
+      category: "Web Development",
+      description:
+        "Create modern, responsive and user-friendly web applications.",
+      eligibility: "Open to all registered students",
+      registrationFee: 0,
+      registrationStart: "2026-12-05",
+      registrationEnd: "2026-12-25",
+      hackathonStart: "2027-01-10",
+      hackathonEnd: "2027-01-12",
+      teamSizeMin: 1,
+      teamSizeMax: 3,
+      status: "Upcoming",
+      rules: [
+        "Use appropriate web development technologies.",
+        "Teams can contain 1 to 3 members.",
+        "Submit your project before the deadline.",
+        "All submitted work must be original.",
+      ],
+    },
+    {
+      id: 3,
+      title: "Cyber Security Challenge",
+      category: "Cyber Security",
+      description:
+        "Solve practical cybersecurity problems and demonstrate your security skills.",
+      eligibility: "Open to college students",
+      registrationFee: 200,
+      registrationStart: "2026-11-01",
+      registrationEnd: "2026-11-20",
+      hackathonStart: "2026-12-01",
+      hackathonEnd: "2026-12-03",
+      teamSizeMin: 2,
+      teamSizeMax: 3,
+      status: "Ongoing",
+      rules: [
+        "Follow the event security guidelines.",
+        "Teams must contain 2 to 3 members.",
+        "Only authorized testing environments may be used.",
+        "Submit your solutions within the allotted time.",
+      ],
+    },
+    {
+      id: 4,
+      title: "Data Science Hackathon",
+      category: "Data Science",
+      description:
+        "Explore datasets and build intelligent data-driven solutions.",
+      eligibility: "Open to all students",
+      registrationFee: 0,
+      registrationStart: "2026-10-01",
+      registrationEnd: "2026-10-20",
+      hackathonStart: "2026-11-01",
+      hackathonEnd: "2026-11-03",
+      teamSizeMin: 1,
+      teamSizeMax: 4,
+      status: "Completed",
+      rules: [
+        "Use the provided dataset for the challenge.",
+        "Teams can contain 1 to 4 members.",
+        "Explain your methodology clearly.",
+        "Submit your final solution before the deadline.",
+      ],
+    },
+  ];
+
+  // Find the hackathon matching the URL ID
+  const hackathon = hackathons.find(
+    (item) => item.id === Number(id)
+  );
+
+  // Display this message if the ID does not exist
+  if (!hackathon) {
+    return (
+      <div className="min-h-screen bg-base-200 p-10 text-center">
+        <h1 className="text-2xl font-bold">
+          Hackathon Not Found
+        </h1>
+
+        <Link
+          to="/participant/hackathons"
+          className="link link-primary no-underline hover:underline mt-5"
+        >
+          Back to Hackathons
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-base-200 px-4 py-8 md:px-10">
+
+      {/* Hackathon heading */}
+      <div className="mb-8">
+        <div className="mb-4">
+          <Link
+            to="/participant/hackathons"
+            className="link link-primary"
+          >
+            ← Back to Hackathons
+          </Link>
+        </div>
+
+        <div className="card bg-base-100 shadow-md">
+          <div className="card-body">
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-3xl font-bold">
+                {hackathon.title}
+              </h1>
+
+              <span className="badge badge-primary badge-lg">
+                {hackathon.status}
+              </span>
+            </div>
+
+            <p className="mt-2 font-medium text-primary">
+              {hackathon.category}
+            </p>
+
+            <p className="mt-3 text-base-content/70">
+              {hackathon.description}
+            </p>
+
+          </div>
+        </div>
+      </div>
+
+      {/* Hackathon information */}
+      <div className="mb-8">
+        <h2 className="mb-5 text-2xl font-bold">
+          Hackathon Information
+        </h2>
+
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+          <div className="card bg-base-100 shadow">
+            <div className="card-body">
+              <p className="text-sm text-base-content/60">
+                Eligibility
+              </p>
+              <h3 className="font-semibold">
+                {hackathon.eligibility}
+              </h3>
+            </div>
+          </div>
+
+          <div className="card bg-base-100 shadow">
+            <div className="card-body">
+              <p className="text-sm text-base-content/60">
+                Registration Fee
+              </p>
+              <h3 className="font-semibold">
+                {hackathon.registrationFee === 0
+                  ? "Free"
+                  : `₹${hackathon.registrationFee}`}
+              </h3>
+            </div>
+          </div>
+
+          <div className="card bg-base-100 shadow">
+            <div className="card-body">
+              <p className="text-sm text-base-content/60">
+                Team Size
+              </p>
+              <h3 className="font-semibold">
+                {hackathon.teamSizeMin} - {hackathon.teamSizeMax} Members
+              </h3>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      {/* Important dates */}
+      <div className="mb-8">
+        <h2 className="mb-5 text-2xl font-bold">
+          Important Dates
+        </h2>
+
+        <div className="card bg-base-100 shadow-md">
+          <div className="card-body gap-4">
+
+            <div>
+              <p className="text-sm text-base-content/60">
+                Registration Starts
+              </p>
+              <p className="font-semibold">
+                {hackathon.registrationStart}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-sm text-base-content/60">
+                Registration Deadline
+              </p>
+              <p className="font-semibold">
+                {hackathon.registrationEnd}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-sm text-base-content/60">
+                Hackathon Starts
+              </p>
+              <p className="font-semibold">
+                {hackathon.hackathonStart}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-sm text-base-content/60">
+                Hackathon Ends
+              </p>
+              <p className="font-semibold">
+                {hackathon.hackathonEnd}
+              </p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      {/* Rules */}
+      <div className="mb-8">
+        <h2 className="mb-5 text-2xl font-bold">
+          Rules and Guidelines
+        </h2>
+
+        <div className="card bg-base-100 shadow-md">
+          <div className="card-body">
+
+            <ul className="list-disc space-y-3 pl-5">
+              {hackathon.rules.map((rule, index) => (
+                <li key={index}>{rule}</li>
+              ))}
+            </ul>
+
+          </div>
+        </div>
+      </div>
+
+      {/* Registration action */}
+      <div className="flex justify-center pb-6">
+        <Link
+          to={`/participant/hackathons/${hackathon.id}/register`}
+          className="btn btn-primary btn-lg"
+        >
+          Register for Hackathon
+        </Link>
+      </div>
+
+    </div>
+  );
+}
+
+export default HackathonDetails;

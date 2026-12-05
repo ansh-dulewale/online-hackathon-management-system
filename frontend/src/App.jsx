@@ -55,8 +55,9 @@ function App() {
           element={<RegistrationConfirmation />}
         />
 
+        {/* Individual Hackathon Leaderboard */}
         <Route
-          path="/participant/leaderboard"
+          path="/participant/leaderboard/:id"
           element={<ParticipantLeaderboard />}
         />
       </Routes>

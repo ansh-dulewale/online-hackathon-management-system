@@ -1,4 +1,3 @@
-
 import React from 'react';
 import './App.css';
 
@@ -14,6 +13,10 @@ import RegisterPage from './pages/RegisterPage';
 import ParticipantDashboard from './pages/participant/ParticipantDashboard';
 import BrowseHackathons from './pages/participant/BrowseHackathons';
 import HackathonDetails from './pages/participant/HackathonDetails';
+import HackathonRegistration from './pages/participant/HackathonRegistration';
+import RegistrationConfirmation from './pages/participant/RegistrationConfirmation';
+import ParticipantLeaderboard from './pages/participant/ParticipantLeaderboard';
+
 import ProfilePage from './pages/Profile/ProfilePage';
 
 function App() {
@@ -43,8 +46,24 @@ function App() {
           element={<HackathonDetails />}
         />
 
+        <Route
+          path="/participant/hackathons/:id/register"
+          element={<HackathonRegistration />}
+        />
+
+        <Route
+          path="/participant/registration-confirmation"
+          element={<RegistrationConfirmation />}
+        />
+
+        {/* Individual Hackathon Leaderboard */}
+        <Route
+          path="/participant/leaderboard/:id"
+          element={<ParticipantLeaderboard />}
+        />
+
         {/* Profile */}
-        <Route path="/profile" element={<ProfilePage/>}/>
+        <Route path="/profile" element={<ProfilePage />} />
       </Routes>
 
       <Footer />

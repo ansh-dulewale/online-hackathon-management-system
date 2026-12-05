@@ -2,8 +2,7 @@
 import { useParams, Link } from "react-router";
 
 function HackathonDetails() {
-
-  // Read the hackathon ID from the URL
+  // Read the hackathon ID from URL
   const { id } = useParams();
 
   // Temporary sample hackathon data
@@ -98,12 +97,12 @@ function HackathonDetails() {
     },
   ];
 
-  // Find the hackathon matching the URL ID
+  // Find hackathon matching URL ID
   const hackathon = hackathons.find(
     (item) => item.id === Number(id)
   );
 
-  // Display this message if the ID does not exist
+  // Handle invalid hackathon ID
   if (!hackathon) {
     return (
       <div className="min-h-screen bg-base-200 p-10 text-center">
@@ -121,6 +120,30 @@ function HackathonDetails() {
     );
   }
 
+  // Get today's date in local YYYY-MM-DD format
+  const now = new Date();
+
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+
+  // Check registration availability
+  const registrationNotStarted =
+    today < hackathon.registrationStart;
+
+  const registrationOpen =
+    today >= hackathon.registrationStart &&
+    today <= hackathon.registrationEnd;
+
+  const registrationClosed =
+    today > hackathon.registrationEnd;
+
+  // Check hackathon status
+  const isOngoing = hackathon.status === "Ongoing";
+  const isCompleted = hackathon.status === "Completed";
+
   return (
     <div className="min-h-screen bg-base-200 px-4 py-8 md:px-10">
 
@@ -129,7 +152,7 @@ function HackathonDetails() {
         <div className="mb-4">
           <Link
             to="/participant/hackathons"
-            className="link link-primary"
+            className="link link-primary no-underline hover:underline"
           >
             ← Back to Hackathons
           </Link>
@@ -274,14 +297,104 @@ function HackathonDetails() {
         </div>
       </div>
 
-      {/* Registration action */}
-      <div className="flex justify-center pb-6">
-        <Link
-          to={`/participant/hackathons/${hackathon.id}/register`}
-          className="btn btn-primary btn-lg"
-        >
-          Register for Hackathon
-        </Link>
+      {/* Registration and leaderboard actions */}
+      <div className="flex flex-col items-center gap-4 pb-6">
+
+        {/* Registration has not started */}
+        {hackathon.status === "Upcoming" &&
+          registrationNotStarted && (
+            <div className="w-full max-w-xl text-center">
+              <div className="alert alert-info">
+                <span>
+                  Registration has not started yet.
+                  Please check back on {hackathon.registrationStart}.
+                </span>
+              </div>
+
+              <button
+                className="btn btn-disabled btn-lg mt-4 w-full"
+                disabled
+              >
+                Registration Not Started
+              </button>
+            </div>
+          )}
+
+        {/* Registration is currently open */}
+        {hackathon.status === "Upcoming" &&
+          registrationOpen && (
+            <div className="w-full max-w-xl text-center">
+              <div className="alert alert-success">
+                <span>
+                  Registration is currently open!
+                </span>
+              </div>
+
+              <Link
+                to={`/participant/hackathons/${hackathon.id}/register`}
+                className="btn btn-primary btn-lg mt-4 w-full"
+              >
+                Register for Hackathon
+              </Link>
+            </div>
+          )}
+
+        {/* Registration deadline has passed */}
+        {hackathon.status === "Upcoming" &&
+          registrationClosed && (
+            <div className="w-full max-w-xl text-center">
+              <div className="alert alert-warning">
+                <span>
+                  Registration for this hackathon has closed.
+                </span>
+              </div>
+
+              <button
+                className="btn btn-disabled btn-lg mt-4 w-full"
+                disabled
+              >
+                Registration Closed
+              </button>
+            </div>
+          )}
+
+        {/* Hackathon is ongoing */}
+        {isOngoing && (
+          <div className="w-full max-w-xl text-center">
+            <div className="alert alert-success">
+              <span>
+                This hackathon is currently ongoing!
+              </span>
+            </div>
+
+            <Link
+              to={`/participant/leaderboard/${hackathon.id}`}
+              className="btn btn-success btn-lg mt-4 w-full"
+            >
+              View Live Leaderboard
+            </Link>
+          </div>
+        )}
+
+        {/* Hackathon is completed */}
+        {isCompleted && (
+          <div className="w-full max-w-xl text-center">
+            <div className="alert alert-info">
+              <span>
+                This hackathon has been completed.
+                Check out the final rankings!
+              </span>
+            </div>
+
+            <Link
+              to={`/participant/leaderboard/${hackathon.id}`}
+              className="btn btn-primary btn-lg mt-4 w-full"
+            >
+              View Final Results
+            </Link>
+          </div>
+        )}
+
       </div>
 
     </div>

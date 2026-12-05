@@ -1,20 +1,79 @@
-import { Link } from "react-router";
-import Profile from '../assets/Images/Profile/profile.jpg';
+
+import { Link, useLocation } from "react-router";
+
 function Navbar() {
+  const location = useLocation();
+
+  // Temporary frontend login state
+  // Replace this with actual authentication state later
+  const isLoggedIn = location.pathname.startsWith("/participant");
+
   return (
-    <>
-      <nav>
-        <div className="flex justify-around mt-3">
-          <Link to="/"><p>Hackofy</p></Link>
-          <div className="flex">
-            <Link to="/Login" className="ml-10">Login</Link>
-            <Link to="/Register" className="ml-10">Register</Link>
-            <Link to="/profile" className="ml-10"><img src={Profile} alt="Profile Photo" className="w-10 h-10 rounded-4xl"/></Link>
-          </div>
+    <nav className="bg-base-100 shadow-md">
+      <div className="navbar max-w-7xl mx-auto px-4">
+
+        {/* Website Logo */}
+        <div className="flex-1">
+          <Link
+            to={isLoggedIn ? "/participant/dashboard" : "/"}
+            className="text-2xl font-bold text-primary"
+          >
+            Hackofy
+          </Link>
         </div>
-      </nav>
-    </>
-  )
+
+        {/* Navigation Links */}
+        <div className="flex-none">
+          <ul className="menu menu-horizontal items-center gap-2 px-1">
+
+            {isLoggedIn ? (
+              <>
+                <li>
+                  <Link to="/participant/hackathons">
+                    Browse Hackathons
+                  </Link>
+                </li>
+
+                <li>
+                  <Link to="/participant/dashboard">
+                    Dashboard
+                  </Link>
+                </li>
+
+                <li>
+                  <Link
+                    to="/"
+                    className="btn btn-error btn-sm text-white"
+                  >
+                    Logout
+                  </Link>
+                </li>
+              </>
+            ) : (
+              <>
+                <li>
+                  <Link to="/login">
+                    Login
+                  </Link>
+                </li>
+
+                <li>
+                  <Link
+                    to="/register"
+                    className="btn btn-primary btn-sm"
+                  >
+                    Register
+                  </Link>
+                </li>
+              </>
+            )}
+
+          </ul>
+        </div>
+
+      </div>
+    </nav>
+  );
 }
 
-export default Navbar
+export default Navbar;

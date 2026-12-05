@@ -14,6 +14,9 @@ import RegisterPage from './pages/RegisterPage';
 import ParticipantDashboard from './pages/participant/ParticipantDashboard';
 import BrowseHackathons from './pages/participant/BrowseHackathons';
 import HackathonDetails from './pages/participant/HackathonDetails';
+import HackathonRegistration from './pages/participant/HackathonRegistration';
+import RegistrationConfirmation from './pages/participant/RegistrationConfirmation';
+import ParticipantLeaderboard from './pages/participant/ParticipantLeaderboard';
 
 function App() {
   return (
@@ -40,6 +43,21 @@ function App() {
         <Route
           path="/participant/hackathons/:id"
           element={<HackathonDetails />}
+        />
+
+        <Route
+          path="/participant/hackathons/:id/register"
+          element={<HackathonRegistration />}
+        />
+
+        <Route
+          path="/participant/registration-confirmation"
+          element={<RegistrationConfirmation />}
+        />
+
+        <Route
+          path="/participant/leaderboard"
+          element={<ParticipantLeaderboard />}
         />
       </Routes>
 

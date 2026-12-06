@@ -19,6 +19,10 @@ import ParticipantLeaderboard from './pages/participant/ParticipantLeaderboard';
 
 import ProfilePage from './pages/Profile/ProfilePage';
 
+import CreateTeam from './pages/workflow/CreateTeam';
+import JoinTeam from './pages/workflow/JoinTeam';
+import ManageTeam from './pages/workflow/ManageTeam';
+
 function App() {
   return (
     <div>
@@ -64,7 +68,23 @@ function App() {
 
         {/* Profile */}
         <Route path="/profile" element={<ProfilePage />} />
+
+        {/* Team Management */}
+        {/* CreateTeam */}    
+         <Route 
+         path="/participant/hackathons/:id/create-team" 
+         element={<CreateTeam />}/>
+
+        <Route 
+        path="/participant/hackathons/:id/join-team" 
+        element={<JoinTeam />}/>
+
+        <Route
+        path="/participant/hackathons/:id/manage-team"
+        element={<ManageTeam />}
+        />
       </Routes>
+
 
       <Footer />
     </div>

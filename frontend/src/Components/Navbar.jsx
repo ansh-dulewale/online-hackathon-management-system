@@ -1,5 +1,6 @@
 
 import { Link, useLocation } from "react-router";
+import ProfilePhoto from "../assets/Images/Profile/profile.jpg"
 
 function Navbar() {
   const location = useLocation();
@@ -65,6 +66,9 @@ function Navbar() {
                     Register
                   </Link>
                 </li>
+                <li>
+                  <Link to="/profile" className="w-25 h-25 rounded-4xl"><img src={ProfilePhoto} alt="ProfileNavbar"/></Link>
+                </li> 
               </>
             )}
 

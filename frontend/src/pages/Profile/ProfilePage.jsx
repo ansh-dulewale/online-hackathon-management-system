@@ -97,10 +97,14 @@ function ProfilePage() {
               />
             </div>
 
+            <div className='flex justify-around'>
             <div className="flex justify-end pt-4">
+              <Link to="/edit-profile" className="bg-yellow-600 hover:bg-yellow-700 text-white font-medium py-2 px-6 shadow-smcursor-pointer">Edit Profile</Link>
+            </div>
+              <div className="flex justify-end pt-4">
               <Link to="/" className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 shadow-smcursor-pointer">Submit</Link>
             </div>
-
+            </div>
           </form>
         </div>
 

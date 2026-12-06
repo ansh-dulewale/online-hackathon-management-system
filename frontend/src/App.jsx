@@ -29,6 +29,8 @@ import CreateHackathon from "./pages/organizer/CreateHackathon";
 import ManageProblems from "./pages/organizer/ManageProblems";
 import HackathonDetailsOrganizer from "./pages/organizer/HackathonDetailsOrganizer";
 import CreateProblemStatement from "./pages/organizer/CreateProblemStatement";
+import EditProfile from "./pages/Profile/EditProfile";
+import ProfileImageUpload from "./pages/Profile/ProfileImageUpload";
 
 function App() {
   return (
@@ -40,6 +42,8 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+
+
 
         {/* Participant Pages */}
         <Route
@@ -64,8 +68,14 @@ function App() {
           element={<ParticipantLeaderboard />}
         />
 
+        
+
         {/* Profile */}
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/profile/edit-profile" element={<EditProfile/>}/>
+        <Route path="/profile/upload-profile-photo" element={<ProfileImageUpload/>}/>
+
+        
 
         {/* Organizer Pages */}
         <Route path="/organizer/dashboard" element={<OrganizerDashboard />} />

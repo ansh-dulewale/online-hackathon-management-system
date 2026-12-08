@@ -80,8 +80,8 @@ function App() {
 
         {/* Profile */}
         <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/profile/edit-profile" element={<EditProfile/>}/>
-        <Route path="/profile/upload-profile-photo" element={<ProfileImageUpload/>}/>
+        <Route path="/edit-profile" element={<EditProfile/>}/>
+        <Route path="/upload-profile-photo" element={<ProfileImageUpload/>}/>
 
         
 

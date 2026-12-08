@@ -32,6 +32,14 @@ import CreateProblemStatement from "./pages/organizer/CreateProblemStatement";
 import EditProfile from "./pages/Profile/EditProfile";
 import ProfileImageUpload from "./pages/Profile/ProfileImageUpload";
 
+import CreateTeam from './pages/workflow/CreateTeam';
+import JoinTeam from './pages/workflow/JoinTeam';
+import ManageTeam from './pages/workflow/ManageTeam';
+import Submissions from './pages/workflow/Submissions';
+import SubmissionDetails from './pages/workflow/SubmissionDetails';
+import Evaluation from './pages/workflow/Evaluation';
+import Results from './pages/workflow/Results';
+
 function App() {
   return (
     <div>
@@ -93,6 +101,42 @@ function App() {
           path="/organizer/problems/create"
           element={<CreateProblemStatement />}
         />
+      
+        {/* Team Management */}
+        {/* CreateTeam */}    
+         <Route 
+         path="/participant/hackathons/:id/create-team" 
+         element={<CreateTeam />}/>
+
+        <Route 
+        path="/participant/hackathons/:id/join-team" 
+        element={<JoinTeam />}/>
+
+        <Route
+        path="/participant/hackathons/:id/manage-team"
+        element={<ManageTeam />}
+        />
+
+        <Route
+        path="/organizer/hackathons/:id/submissions"
+        element={<Submissions />}
+        />
+
+        <Route
+        path="/organizer/hackathons/:id/submissions/:submissionId"
+        element={<SubmissionDetails />}
+        />
+
+        <Route
+        path="/organizer/hackathons/:id/submissions/:submissionId/evaluate"
+        element={<Evaluation />}
+        />
+
+        <Route
+        path="/organizer/hackathons/:id/results"
+        element={<Results />}
+        />
+        
       </Routes>
 
       <Footer />

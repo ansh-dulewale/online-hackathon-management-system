@@ -1,7 +1,12 @@
 import { useState } from 'react';
+import users from '../data/users'
 import Google from '../assets/Images/Register/Google.png';
+import { useAuth } from '../context/AuthContext';
+import { useNavigate } from "react-router-dom";
 
 function LoginPage() {
+    const navigate = useNavigate()
+    const { login } = useAuth()
 
     const [formData, setFormData] = useState({
         email: "",
@@ -9,6 +14,9 @@ function LoginPage() {
     });
 
     const [errors, setErrors] = useState({});
+
+    const [loginError, setLoginError] = useState("")
+
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -38,12 +46,40 @@ function LoginPage() {
     };
 
     const handleSubmit = (e) => {
-        e.preventDefault();
+        e.preventDefault()
+
+        setLoginError("")
 
         if (!validateForm()) return;
 
-        console.log("Login validation successful");
-    };
+        const user = users.find(user =>
+            user.email.toLowerCase() === formData.email.trim().toLowerCase() &&
+            user.password === formData.password
+        )
+
+        if (!user) {
+            setLoginError("Invalid email or password")
+            return;
+        }
+
+        const loggedInUser = {
+            userId: user.userId,
+            name: user.name,
+            email: user.email,
+            role: user.role
+        }
+
+        login(loggedInUser)
+
+        if (loggedInUser.role === "ORGANIZER") {
+            navigate("/organizer/dashboard", { replace: true });
+        } else if (loggedInUser.role === "PARTICIPANT") {
+            navigate("/participant/dashboard", { replace: true });
+        }
+
+        console.log("Login Successful", loggedInUser)
+    }
+
 
     return (
         <div>
@@ -64,11 +100,10 @@ function LoginPage() {
                     </label>
 
                     <input
-                        className={`shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none ${
-                            errors.email
-                                ? "border-red-500"
-                                : "border-gray-300"
-                        }`}
+                        className={`shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none ${errors.email
+                            ? "border-red-500"
+                            : "border-gray-300"
+                            }`}
                         id="email"
                         name="email"
                         type="email"
@@ -94,11 +129,10 @@ function LoginPage() {
                     </label>
 
                     <input
-                        className={`shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none ${
-                            errors.password
-                                ? "border-red-500"
-                                : "border-gray-300"
-                        }`}
+                        className={`shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none ${errors.password
+                            ? "border-red-500"
+                            : "border-gray-300"
+                            }`}
                         id="password"
                         name="password"
                         type="password"
@@ -115,13 +149,17 @@ function LoginPage() {
                     )}
                 </div>
 
+                {loginError && (
+                    <p className="text-red-500">{loginError}</p>
+                )}
+
                 <button
                     className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none"
                     type="submit"
                 >
                     Login
                 </button>
-                
+
                 <button
                     className="flex w-50 items-center mt-5 border-2 rounded-2xl p-1"
                     type="button"

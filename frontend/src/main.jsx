@@ -4,12 +4,15 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import './index.css'
 import { ToastContainer } from 'react-toastify'
+import { AuthProvider } from './context/AuthContext.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
-    <ToastContainer/>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+      <ToastContainer />
     </BrowserRouter>
   </StrictMode>,
 )

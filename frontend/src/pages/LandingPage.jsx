@@ -1,7 +1,5 @@
 
-import Banner1 from '../assets/Images/LandingPage/Banner1.webp';
-import Banner2 from '../assets/Images/LandingPage/Banner2.webp';
-import Banner3 from '../assets/Images/LandingPage/Banner3.webp';
+import hackathons from '../data/hackathons/data';
 import Carousal from '../Components/Carousal';
 
 function LandingPage() {
@@ -10,9 +8,19 @@ function LandingPage() {
             <div className="">
                 <Carousal/>
             </div>
+
+            <div>
+                {hackathons.map(hackathon => (
+                    <div key={hackathon.id} className="flex flex-col items-center">
+                        <img src={hackathon.url} alt={hackathon.title} className='w-50 h-50' />
+                        <p>{hackathon.title}</p>
+                    </div>
+                ))}
+            </div>
+
             <div>
                 <p className='flex justify-center m-10'>Upcoming Hackathons</p>
-                <div className="flex justify-around mb-10">
+                {/* <div className="flex justify-around mb-10">
                     <div className="flex flex-col items-center">
                         <img src={Banner1} alt="Banner1" className='w-50 h-50' />
                         <p>Hackathon1</p>
@@ -25,7 +33,7 @@ function LandingPage() {
                         <img src={Banner3} alt="Banner3" className='w-50 h-50' />
                         <p>Hackathon3</p>
                     </div>
-                </div>
+                </div> */}
             </div>
         </div>
     )

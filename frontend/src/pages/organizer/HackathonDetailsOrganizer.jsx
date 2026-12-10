@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router";
 import { getCreatedHackathons } from "../../data/hackathons/hackathonStore";
 
 import OrganizerSidebar from "../../Components/Organizer/OrganizerSidebar";
+import { getEventRegistrations } from "../workflow/teamService";
 
 function HackathonDetailsOrganizer() {
 
@@ -92,6 +93,8 @@ function HackathonDetailsOrganizer() {
       timeStyle: "short",
     });
   };
+  const registrations = getEventRegistrations(hackathon.hackathon_id);
+  const registeredMembers = registrations.reduce((total, team) => total + team.members.length, 0);
 
   return (
     <div className="min-h-screen bg-base-200 px-4 py-8 md:px-10">
@@ -120,6 +123,9 @@ function HackathonDetailsOrganizer() {
               className="btn btn-outline"
             >
               Back to Hackathons
+            </Link>
+            <Link to={`/organizer/hackathons/${id}/submissions`} className="btn btn-primary">
+              Review Submissions
             </Link>
 
           </div>
@@ -178,7 +184,7 @@ function HackathonDetailsOrganizer() {
 
                   <div>
                     <p className="text-sm text-base-content/60">Participants</p>
-                    <p className="font-semibold">{hackathon.participants}</p>
+                    <p className="font-semibold">{hackathon.participants + registeredMembers}</p>
                   </div>
 
                   <div>
@@ -255,6 +261,43 @@ function HackathonDetailsOrganizer() {
             </div>
 
           </div>
+
+          <section className="card bg-base-100 shadow-md mt-6">
+            <div className="card-body">
+              <h3 className="card-title">Team Registrations ({registrations.length})</h3>
+              {registrations.length === 0 ? <p>No team registrations yet.</p> : (
+                <div className="overflow-x-auto">
+                  <table className="table">
+                    <thead>
+                      <tr>
+                        <th>Team</th>
+                        <th>Captain</th>
+                        <th>Joined Members</th>
+                        <th>Pending Teammates</th>
+                        <th>Registered On</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {registrations.map(team => {
+                        const { registration } = team;
+                        const joinedEmails = new Set(team.members.map(member => member.email.toLowerCase()));
+                        const pending = registration.memberEmails.filter(email => !joinedEmails.has(email));
+                        return (
+                          <tr key={team.teamId}>
+                            <td>{team.teamName}</td>
+                            <td>{registration.leaderName}<br />{registration.leaderEmail}</td>
+                            <td>{team.members.length}</td>
+                            <td>{pending.length ? pending.join(", ") : "None"}</td>
+                            <td>{formatDate(registration.registeredAt)}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </section>
 
         </div>
       </div>

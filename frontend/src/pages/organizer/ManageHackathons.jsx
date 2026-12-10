@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { getOrganizerHackathons } from "../../data/hackathons/hackathonStore";
 
 import OrganizerSidebar from "../../Components/Organizer/OrganizerSidebar";
+import { getEventRegistrations } from "../workflow/teamService";
 
 function ManageHackathons() {
   const hackathons = getOrganizerHackathons();
@@ -86,7 +87,8 @@ function ManageHackathons() {
                           {hackathon.team_size_min} - {hackathon.team_size_max}
                         </td>
 
-                        <td>{hackathon.participants}</td>
+                        <td>{getEventRegistrations(hackathon.hackathon_id)
+                          .reduce((total, team) => total + team.members.length, hackathon.participants)}</td>
 
                         <td>
                           {hackathon.registration_fee === 0

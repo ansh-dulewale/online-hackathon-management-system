@@ -1,109 +1,16 @@
 
 import { useParams, Link } from "react-router";
-import { getParticipantHackathons } from "../../data/hackathons/hackathonStore";
+import { getParticipantEvent, getRegistrationWindow } from "../../data/hackathons/participantEvents";
 import { getProblemsForHackathon } from "../../data/hackathons/problemStore";
+import { useAuth } from "../../context/AuthContext";
+import { getTeamInvitation, getUserTeam } from "../workflow/teamService";
 
 function HackathonDetails() {
   // Read the hackathon ID from URL
   const { id } = useParams();
+  const { user } = useAuth();
 
-  // Temporary sample hackathon data
-  const hackathons = [
-    ...getParticipantHackathons(),
-    {
-      id: 1,
-      title: "AI Innovation Challenge",
-      category: "Artificial Intelligence",
-      description:
-        "Build innovative solutions using Artificial Intelligence to solve real-world problems.",
-      eligibility: "Open to college students",
-      registrationFee: 500,
-      registrationStart: "2026-12-01",
-      registrationEnd: "2026-12-20",
-      hackathonStart: "2027-01-05",
-      hackathonEnd: "2027-01-07",
-      teamSizeMin: 2,
-      teamSizeMax: 4,
-      status: "Upcoming",
-      rules: [
-        "Participants must follow the hackathon guidelines.",
-        "Teams must contain 2 to 4 members.",
-        "Projects must be submitted before the deadline.",
-        "Plagiarism is strictly prohibited.",
-      ],
-    },
-    {
-      id: 2,
-      title: "Web Development Hackathon",
-      category: "Web Development",
-      description:
-        "Create modern, responsive and user-friendly web applications.",
-      eligibility: "Open to all registered students",
-      registrationFee: 0,
-      registrationStart: "2026-12-05",
-      registrationEnd: "2026-12-25",
-      hackathonStart: "2027-01-10",
-      hackathonEnd: "2027-01-12",
-      teamSizeMin: 1,
-      teamSizeMax: 3,
-      status: "Upcoming",
-      rules: [
-        "Use appropriate web development technologies.",
-        "Teams can contain 1 to 3 members.",
-        "Submit your project before the deadline.",
-        "All submitted work must be original.",
-      ],
-    },
-    {
-      id: 3,
-      title: "Cyber Security Challenge",
-      category: "Cyber Security",
-      description:
-        "Solve practical cybersecurity problems and demonstrate your security skills.",
-      eligibility: "Open to college students",
-      registrationFee: 200,
-      registrationStart: "2026-11-01",
-      registrationEnd: "2026-11-20",
-      hackathonStart: "2026-12-01",
-      hackathonEnd: "2026-12-03",
-      teamSizeMin: 2,
-      teamSizeMax: 3,
-      status: "Ongoing",
-      rules: [
-        "Follow the event security guidelines.",
-        "Teams must contain 2 to 3 members.",
-        "Only authorized testing environments may be used.",
-        "Submit your solutions within the allotted time.",
-      ],
-    },
-    {
-      id: 4,
-      title: "Data Science Hackathon",
-      category: "Data Science",
-      description:
-        "Explore datasets and build intelligent data-driven solutions.",
-      eligibility: "Open to all students",
-      registrationFee: 0,
-      registrationStart: "2026-10-01",
-      registrationEnd: "2026-10-20",
-      hackathonStart: "2026-11-01",
-      hackathonEnd: "2026-11-03",
-      teamSizeMin: 1,
-      teamSizeMax: 4,
-      status: "Completed",
-      rules: [
-        "Use the provided dataset for the challenge.",
-        "Teams can contain 1 to 4 members.",
-        "Explain your methodology clearly.",
-        "Submit your final solution before the deadline.",
-      ],
-    },
-  ];
-
-  // Find hackathon matching URL ID
-  const hackathon = hackathons.find(
-    (item) => item.id === Number(id)
-  );
+  const hackathon = getParticipantEvent(id);
 
   // Handle invalid hackathon ID
   if (!hackathon) {
@@ -123,30 +30,15 @@ function HackathonDetails() {
     );
   }
 
-  // Get today's date in local YYYY-MM-DD format
-  const now = new Date();
-
-  const today = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, "0"),
-    String(now.getDate()).padStart(2, "0"),
-  ].join("-");
-
-  // Check registration availability
-  const registrationNotStarted =
-    hackathon.registrationNotStarted ?? (today < hackathon.registrationStart);
-
-  const registrationOpen =
-    hackathon.registrationOpen ??
-    (today >= hackathon.registrationStart && today <= hackathon.registrationEnd);
-
-  const registrationClosed =
-    hackathon.registrationClosed ?? (today > hackathon.registrationEnd);
+  const { open: registrationOpen, notStarted: registrationNotStarted, closed: registrationClosed } = getRegistrationWindow(hackathon);
 
   // Check hackathon status
-  const isOngoing = hackathon.status === "Ongoing";
-  const isCompleted = hackathon.status === "Completed";
   const problems = getProblemsForHackathon(hackathon.id);
+  const participant = user?.role === "PARTICIPANT" ? user : null;
+  const team = participant && getUserTeam(id, participant.userId);
+  const invitation = participant && !team && getTeamInvitation(id, participant.email);
+  const teamPath = `/participant/hackathons/${id}`;
+  const canRegister = !invitation && (!team || (!team.registration && team.createdBy === participant.userId));
 
   return (
     <div className="min-h-screen bg-base-200 px-4 py-8 md:px-10">
@@ -330,6 +222,8 @@ function HackathonDetails() {
 
       {/* Registration and leaderboard actions */}
       <div className="flex flex-col items-center gap-4 pb-6">
+        {team && <Link to={`${teamPath}/manage-team`} className="btn btn-primary">Manage Team</Link>}
+        {invitation && <Link to={`${teamPath}/join-team`} className="btn btn-primary">Join {invitation.teamName}</Link>}
 
         {/* Registration has not started */}
         {hackathon.status === "Upcoming" &&
@@ -353,7 +247,7 @@ function HackathonDetails() {
 
         {/* Registration is currently open */}
         {hackathon.status === "Upcoming" &&
-          registrationOpen && (
+          registrationOpen && canRegister && (
             <div className="w-full max-w-xl text-center">
               <div className="alert alert-success">
                 <span>
@@ -389,42 +283,9 @@ function HackathonDetails() {
             </div>
           )}
 
-        {/* Hackathon is ongoing */}
-        {isOngoing && (
-          <div className="w-full max-w-xl text-center">
-            <div className="alert alert-success">
-              <span>
-                This hackathon is currently ongoing!
-              </span>
-            </div>
-
-            <Link
-              to={`/participant/leaderboard/${hackathon.id}`}
-              className="btn btn-success btn-lg mt-4 w-full"
-            >
-              View Live Leaderboard
-            </Link>
-          </div>
-        )}
-
-        {/* Hackathon is completed */}
-        {isCompleted && (
-          <div className="w-full max-w-xl text-center">
-            <div className="alert alert-info">
-              <span>
-                This hackathon has been completed.
-                Check out the final rankings!
-              </span>
-            </div>
-
-            <Link
-              to={`/participant/leaderboard/${hackathon.id}`}
-              className="btn btn-primary btn-lg mt-4 w-full"
-            >
-              View Final Results
-            </Link>
-          </div>
-        )}
+        <Link to={`/participant/leaderboard/${hackathon.id}`} className="btn btn-outline">
+          View Leaderboard
+        </Link>
 
       </div>
 

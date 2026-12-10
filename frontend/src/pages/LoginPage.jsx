@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { findUserByEmail } from '../data/users'
 import Google from '../assets/Images/Register/Google.png';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 function LoginPage() {
     const navigate = useNavigate()
+    const { state } = useLocation()
     const { login } = useAuth()
 
     const [formData, setFormData] = useState({
@@ -68,7 +69,10 @@ function LoginPage() {
 
         login(loggedInUser)
 
-        if (loggedInUser.role === "ORGANIZER") {
+        if (state?.returnTo?.startsWith("/") && !state.returnTo.startsWith("//") &&
+            (!state.allowedRoles || state.allowedRoles.includes(loggedInUser.role))) {
+            navigate(state.returnTo, { replace: true });
+        } else if (loggedInUser.role === "ORGANIZER") {
             navigate("/organizer/dashboard", { replace: true });
         } else if (loggedInUser.role === "PARTICIPANT") {
             navigate("/participant/dashboard", { replace: true });

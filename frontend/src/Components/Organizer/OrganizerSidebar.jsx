@@ -1,14 +1,8 @@
 
-import React from "react";
 import { NavLink } from "react-router";
+import { organizerNavigation } from "../../routes/organizerNavigation";
 
 function OrganizerSidebar() {
-  const menuItems = [
-    { name: "Dashboard", path: "/organizer/dashboard" },
-    { name: "My Hackathons", path: "/organizer/hackathons" },
-    { name: "Problem Statements", path: "/organizer/problems" },
-  ];
-
   return (
     <aside className="w-full md:w-64 bg-base-100 rounded-xl shadow-md p-5">
 
@@ -17,11 +11,10 @@ function OrganizerSidebar() {
       </h2>
 
       <ul className="menu gap-2 p-0">
-        {menuItems.map((item) => (
+        {organizerNavigation.map((item) => (
           <li key={item.path}>
             <NavLink
               to={item.path}
-              end
               className={({ isActive }) =>
                 isActive
                   ? "active font-semibold"

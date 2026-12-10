@@ -1,61 +1,27 @@
 import { useState } from "react";
-import { useParams, Link } from "react-router";
-import { useNavigate } from "react-router";
-import { getParticipantHackathons } from "../../data/hackathons/hackathonStore";
-
-
-// Temporary sample data.
-// Later, this information will come from the backend.
-const hackathons = [
-    {
-        id: 1,
-        title: "AI Innovation Challenge",
-        registrationFee: 500,
-        teamSizeMin: 2,
-        teamSizeMax: 4,
-    },
-    {
-        id: 2,
-        title: "Web Development Hackathon",
-        registrationFee: 0,
-        teamSizeMin: 1,
-        teamSizeMax: 3,
-    },
-    {
-        id: 3,
-        title: "Cyber Security Challenge",
-        registrationFee: 200,
-        teamSizeMin: 2,
-        teamSizeMax: 3,
-    },
-    {
-        id: 4,
-        title: "Data Science Hackathon",
-        registrationFee: 0,
-        teamSizeMin: 1,
-        teamSizeMax: 4,
-    },
-];
+import { Link, useNavigate, useParams } from "react-router";
+import { useAuth } from "../../context/AuthContext";
+import { getParticipantEvent, getRegistrationWindow } from "../../data/hackathons/participantEvents";
+import { getUserTeam, registerTeam } from "../workflow/teamService";
 
 function HackathonRegistration() {
     const { id } = useParams();
     const navigate = useNavigate();
 
-    const hackathon = [...hackathons, ...getParticipantHackathons()].find(
-        (item) => item.id === Number(id)
-    );
+    const { user } = useAuth();
+    const hackathon = getParticipantEvent(id);
 
-    const [leaderName, setLeaderName] = useState("");
-    const [leaderEmail, setLeaderEmail] = useState("");
-    const [teamName, setTeamName] = useState("");
+    const existingTeam = getUserTeam(id, user.userId);
+    const [teamName, setTeamName] = useState(existingTeam?.teamName ?? "");
 
     // Each item represents one invitation email field.
-    const [memberEmails, setMemberEmails] = useState([""]);
+    const [memberEmails, setMemberEmails] = useState(() =>
+        existingTeam?.members.filter(member => !member.isCaptain).map(member => member.email) ?? [""]
+    );
 
     const [error, setError] = useState("");
-    const [success, setSuccess] = useState(false);
 
-    if (!hackathon || hackathon.registrationOpen === false) {
+    if (!hackathon || !getRegistrationWindow(hackathon).open) {
         return (
             <div className="min-h-screen bg-base-200 p-10 text-center">
                 <h1 className="text-2xl font-bold">
@@ -98,61 +64,12 @@ function HackathonRegistration() {
     const handleSubmit = (event) => {
         event.preventDefault();
         setError("");
-        setSuccess(false);
-
-        const validEmails = memberEmails
-            .map((email) => email.trim().toLowerCase())
-            .filter((email) => email !== "");
-
-        const allEmails = [
-            leaderEmail.trim().toLowerCase(),
-            ...validEmails,
-        ];
-
-        const teamSize = 1 + validEmails.length;
-
-        // Check minimum team size.
-        if (teamSize < hackathon.teamSizeMin) {
-            setError(
-                `This hackathon requires at least ${hackathon.teamSizeMin} team members.`
-            );
-            return;
+        try {
+            registerTeam(hackathon, user, teamName, memberEmails);
+            navigate(`/participant/registration-confirmation?event=${id}`);
+        } catch (error) {
+            setError(error.message);
         }
-
-        // Check maximum team size.
-        if (teamSize > hackathon.teamSizeMax) {
-            setError(
-                `Maximum team size is ${hackathon.teamSizeMax} members.`
-            );
-            return;
-        }
-
-        // Check duplicate email addresses.
-        if (new Set(allEmails).size !== allEmails.length) {
-            setError(
-                "The same email address cannot be entered more than once."
-            );
-            return;
-        }
-
-        // Frontend demonstration only.
-        // Actual registration and invitations will be handled by the backend.
-
-        const registrationData = {
-            hackathonTitle: hackathon.title,
-            teamName: teamName.trim(),
-            leaderName: leaderName.trim(),
-            leaderEmail: leaderEmail.trim(),
-            memberEmails: validEmails,
-        };
-
-        navigate("/participant/registration-confirmation", {
-            state: { registration: registrationData },
-        });
-
-        console.log("Registration details:", registrationData);
-
-        setSuccess(true);
     };
 
     return (
@@ -201,10 +118,8 @@ function HackathonRegistration() {
                                     type="text"
                                     placeholder="Enter your full name"
                                     className="input input-bordered w-full"
-                                    value={leaderName}
-                                    onChange={(event) =>
-                                        setLeaderName(event.target.value)
-                                    }
+                                    value={user.name}
+                                    readOnly
                                     required
                                 />
                             </label>
@@ -218,10 +133,8 @@ function HackathonRegistration() {
                                     type="email"
                                     placeholder="Enter your registered email"
                                     className="input input-bordered w-full"
-                                    value={leaderEmail}
-                                    onChange={(event) =>
-                                        setLeaderEmail(event.target.value)
-                                    }
+                                    value={user.email}
+                                    readOnly
                                     required
                                 />
                             </label>
@@ -285,7 +198,7 @@ function HackathonRegistration() {
 
                             <p className="text-sm text-base-content/60">
                                 Enter the registered email addresses of your teammates.
-                                They must accept your invitations to join the team.
+                                Teammates can sign in with these email addresses and join from the hackathon page.
                             </p>
 
                             {memberEmails.map((email, index) => (
@@ -368,12 +281,6 @@ function HackathonRegistration() {
                         </div>
                     )}
 
-                    {success && (
-                        <div className="alert alert-success mb-5">
-                            Registration form validated successfully!
-                            Backend submission and invitations are not connected yet.
-                        </div>
-                    )}
 
                     {/* Submit */}
                     <div className="flex justify-end pb-8">

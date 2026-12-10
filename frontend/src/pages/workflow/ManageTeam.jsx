@@ -1,15 +1,7 @@
 import { useState } from "react";
-import {
-    useParams,
-    Link,
-    useSearchParams
-} from "react-router";
-
-import {
-    hackathons,
-    currentUser,
-    secondUser
-} from "./mockData";
+import { Link, useParams } from "react-router";
+import { useAuth } from "../../context/AuthContext";
+import { getParticipantEvent } from "../../data/hackathons/participantEvents";
 
 import {
     getUserTeam,
@@ -21,22 +13,9 @@ function ManageTeam() {
 
     const { id } = useParams();
 
-    const hackathon = hackathons.find(
-        item => item.hackathonId === Number(id)
-    );
-
-    const [searchParams] = useSearchParams();
-
-    const initialUser =
-        Number(searchParams.get("user")) === secondUser.userId
-            ? secondUser
-            : currentUser;
-
-    const [user, setUser] = useState(initialUser);
-
-    const [team, setTeam] = useState(
-        () => getUserTeam(id, initialUser.userId)
-    );
+    const { user } = useAuth();
+    const hackathon = getParticipantEvent(id);
+    const [team, setTeam] = useState(() => getUserTeam(id, user.userId));
 
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
@@ -46,26 +25,9 @@ function ManageTeam() {
             member.userId === user.userId &&
             member.isCaptain
     );
-
-
-    // Switch mock participant for testing
-
-    const handleUserChange = (event) => {
-
-        const selectedUser =
-            Number(event.target.value) === currentUser.userId
-                ? currentUser
-                : secondUser;
-
-        setUser(selectedUser);
-
-        setTeam(
-            getUserTeam(id, selectedUser.userId)
-        );
-
-        setError("");
-        setSuccess("");
-    };
+    const pendingEmails = team?.registration?.memberEmails.filter(
+        email => !team.members.some(member => member.email.toLowerCase() === email)
+    ) ?? [];
 
 
     // Remove a member
@@ -155,36 +117,16 @@ function ManageTeam() {
                 </p>
 
 
-                {/* Mock User Selection */}
 
-                <div className="card mb-6 bg-base-100 shadow-md">
 
-                    <div className="card-body">
-
-                        <label className="font-semibold">
-                            Testing as
-                        </label>
-
-                        <select
-                            className="select select-bordered w-full"
-                            value={user.userId}
-                            onChange={handleUserChange}
-                        >
-
-                            <option value={currentUser.userId}>
-                                {currentUser.name}
-                            </option>
-
-                            <option value={secondUser.userId}>
-                                {secondUser.name}
-                            </option>
-
-                        </select>
-
+                {pendingEmails.length > 0 && (
+                    <div className="mb-5">
+                        <h2 className="font-semibold">Pending teammates</h2>
+                        <ul className="list-disc list-inside">
+                            {pendingEmails.map(email => <li key={email}>{email}</li>)}
+                        </ul>
                     </div>
-
-                </div>
-
+                )}
 
                 {/* Messages */}
 

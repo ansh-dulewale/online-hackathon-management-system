@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router";
 
-import { hackathons } from "./mockData";
+import { getOrganizerEvent } from "../../data/hackathons/participantEvents";
 
 import {
     getSubmissionsByHackathon
@@ -11,9 +11,7 @@ function Submissions() {
 
     const { id } = useParams();
 
-    const hackathon = hackathons.find(
-        item => item.hackathonId === Number(id)
-    );
+    const hackathon = getOrganizerEvent(id);
 
     const submissions = getSubmissionsByHackathon(id);
 

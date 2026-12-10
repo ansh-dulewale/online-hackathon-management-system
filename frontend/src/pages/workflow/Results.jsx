@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router";
 
-import { hackathons } from "./mockData";
+import { getOrganizerEvent, getParticipantEvent } from "../../data/hackathons/participantEvents";
 
 import {
     getSubmissionsByHackathon,
@@ -15,9 +15,7 @@ function Results() {
 
     const { id } = useParams();
 
-    const hackathon = hackathons.find(
-        item => item.hackathonId === Number(id)
-    );
+    const hackathon = getOrganizerEvent(id);
 
     const submissions = getSubmissionsByHackathon(id);
 
@@ -203,8 +201,12 @@ function Results() {
                 {published ? (
 
                     <div className="alert alert-success mb-6">
-                        Results have been published.
-                        All evaluations are locked.
+                        <span>Results have been published. All evaluations are locked.</span>
+                        {getParticipantEvent(id) && (
+                            <Link to={`/participant/leaderboard/${id}`} className="btn btn-sm">
+                                View Participant Leaderboard
+                            </Link>
+                        )}
                     </div>
 
                 ) : total === 0 ? (

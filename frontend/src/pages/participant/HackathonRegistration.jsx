@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router";
 import { useNavigate } from "react-router";
+import { getParticipantHackathons } from "../../data/hackathons/hackathonStore";
 
 
 // Temporary sample data.
@@ -40,7 +41,7 @@ function HackathonRegistration() {
     const { id } = useParams();
     const navigate = useNavigate();
 
-    const hackathon = hackathons.find(
+    const hackathon = [...hackathons, ...getParticipantHackathons()].find(
         (item) => item.id === Number(id)
     );
 
@@ -54,11 +55,11 @@ function HackathonRegistration() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
 
-    if (!hackathon) {
+    if (!hackathon || hackathon.registrationOpen === false) {
         return (
             <div className="min-h-screen bg-base-200 p-10 text-center">
                 <h1 className="text-2xl font-bold">
-                    Hackathon Not Found
+                    {hackathon ? "Registration is currently unavailable" : "Hackathon Not Found"}
                 </h1>
 
                 <Link

@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { getParticipantHackathons } from "../../data/hackathons/hackathonStore";
 
 function BrowseHackathons() {
 
     // Sample hackathon data
     const hackathons = [
+        ...getParticipantHackathons().reverse(),
         {
             id: 1,
             title: "AI Innovation Challenge",
@@ -115,9 +117,9 @@ function BrowseHackathons() {
                                     {hackathon.title}
                                 </h2>
 
-                                <p className="text-sm text-primary font-medium">
+                                {hackathon.category && <p className="text-sm text-primary font-medium">
                                     {hackathon.category}
-                                </p>
+                                </p>}
 
                                 <p className="text-base-content/70">
                                     {hackathon.description}

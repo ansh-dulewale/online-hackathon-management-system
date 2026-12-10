@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { registerUser } from '../data/users';
 import Google from '../assets/Images/Register/Google.png';
 
 function RegisterPage() {
+    const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
         name: "",
@@ -11,10 +14,9 @@ function RegisterPage() {
         role: "PARTICIPANT"
     })
 
-    const [errors, setErrors] = useState("")
+    const [errors, setErrors] = useState({})
 
     const handleChange = (e) => {
-        e.preventDefault()
         const { name, value } = e.target
         setFormData(prev => ({ ...prev, [name]: value }))
     }
@@ -56,6 +58,13 @@ function RegisterPage() {
     const handleSubmit = (e) => {
         e.preventDefault()
         if (!validateForm()) return;
+
+        try {
+            registerUser(formData);
+            navigate("/login");
+        } catch (error) {
+            setErrors({ submit: error.message });
+        }
     }
 
     return (
@@ -63,12 +72,12 @@ function RegisterPage() {
             <p className='flex justify-center'>Register</p>
             <form onSubmit={handleSubmit} 
             noValidate className="bg-white w-auto px-8 pt-6 pb-8 mb-4">
-                <div class="mb-4">
-                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlfor="name">
+                <div className="mb-4">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="name">
                         Name
                     </label>
                     <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="name"
-                        type="text" placeholder="Name" value={formData.name} onChange={handleChange} />
+                        type="text" placeholder="Name" name="name" value={formData.name} onChange={handleChange} />
                     {errors.name && (
                         <p className="text-red-500 text-xs italic mt-1">
                             {errors.name}
@@ -76,10 +85,10 @@ function RegisterPage() {
                     )}
                 </div>
                 <div className="mb-4">
-                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlfor="email">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="email">
                         Email
                     </label>
-                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="email" type="email" placeholder="Email" value={formData.email} onChange={handleChange} />
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="email" type="email" placeholder="Email" name="email" value={formData.email} onChange={handleChange} />
                     {errors.email && (
                         <p className="text-red-500 text-xs italic mt-1">
                             {errors.email}
@@ -87,10 +96,10 @@ function RegisterPage() {
                     )}
                 </div>
                 <div className="mb-4">
-                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlfor="Password">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="password">
                         Password
                     </label>
-                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="password" type="password" placeholder="Password" value={formData.password} onChange={handleChange} />
+                    <input className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="password" type="password" placeholder="Password" name="password" value={formData.password} onChange={handleChange} />
                     {errors.password && (
                         <p className="text-red-500 text-xs italic mt-1">
                             {errors.password}
@@ -98,10 +107,10 @@ function RegisterPage() {
                     )}
                 </div>
                 <div className="mb-6">
-                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlfor="repassword">
+                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="repassword">
                         Confirm Password
                     </label>
-                    <input className="shadow appearance-none border border-red-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline" id="repassword" type="password" value={formData.confirmPassword} onChange={handleChange} />
+                    <input className="shadow appearance-none border border-red-500 rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline" id="repassword" type="password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} />
                     {errors.confirmPassword && (
                         <p className="text-red-500 text-xs italic mt-1">
                             {errors.confirmPassword}
@@ -119,6 +128,7 @@ function RegisterPage() {
                         <option value="ORGANIZER">Organizer</option>
                     </select>
                 </div>
+                {errors.submit && <p role="alert" className="text-red-500 mb-4">{errors.submit}</p>}
                 <button className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="submit">
                     Register
                 </button>

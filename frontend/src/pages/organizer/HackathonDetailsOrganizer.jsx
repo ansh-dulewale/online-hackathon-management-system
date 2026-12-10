@@ -1,6 +1,7 @@
 
 import React from "react";
 import { Link, useParams } from "react-router";
+import { getCreatedHackathons } from "../../data/hackathons/hackathonStore";
 
 import OrganizerSidebar from "../../Components/Organizer/OrganizerSidebar";
 
@@ -10,6 +11,7 @@ function HackathonDetailsOrganizer() {
 
   // Static mock data
   const hackathons = [
+    ...getCreatedHackathons(),
     {
       hackathon_id: 1,
       title: "AI Innovation Challenge",
@@ -125,13 +127,13 @@ function HackathonDetailsOrganizer() {
           {/* Banner */}
           <div className="card bg-base-100 shadow-md overflow-hidden mb-6">
 
-            <figure className="h-64">
+            {hackathon.banner_url && <figure className="h-64">
               <img
                 src={hackathon.banner_url}
                 alt={hackathon.title}
                 className="w-full h-full object-cover"
               />
-            </figure>
+            </figure>}
 
             <div className="card-body">
 

@@ -1,11 +1,13 @@
 import React from "react";
 import { Link } from "react-router";
+import { getCreatedHackathons } from "../../data/hackathons/hackathonStore";
 
 import OrganizerSidebar from "../../Components/Organizer/OrganizerSidebar";
 
 function ManageHackathons() {
   // Static mock data based on hackathons and registrations tables
   const hackathons = [
+    ...getCreatedHackathons().reverse(),
     {
       hackathon_id: 1,
       title: "AI Innovation Challenge",

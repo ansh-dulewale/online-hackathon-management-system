@@ -1,5 +1,6 @@
 
 import { Link, useParams } from "react-router";
+import { getParticipantHackathons } from "../../data/hackathons/hackathonStore";
 
 function ParticipantLeaderboard() {
   // Read hackathon ID from the URL
@@ -7,6 +8,11 @@ function ParticipantLeaderboard() {
 
   // Temporary sample leaderboard data
   const hackathons = [
+    ...getParticipantHackathons().map(event => ({
+      ...event,
+      id: String(event.id),
+      results: []
+    })),
     {
       id: "1",
       title: "AI Innovation Challenge",
@@ -234,7 +240,9 @@ function ParticipantLeaderboard() {
             </div>
 
             <p className="text-sm text-base-content/60 mt-4">
-              Scores and rankings shown here are sample data.
+              {currentHackathon.results.length > 0
+                ? "Scores and rankings shown here are sample data."
+                : "No scores have been published for this hackathon yet."}
             </p>
 
           </div>

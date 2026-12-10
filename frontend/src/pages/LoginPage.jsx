@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import users from '../data/users'
+import { findUserByEmail } from '../data/users'
 import Google from '../assets/Images/Register/Google.png';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from "react-router-dom";
@@ -52,12 +52,9 @@ function LoginPage() {
 
         if (!validateForm()) return;
 
-        const user = users.find(user =>
-            user.email.toLowerCase() === formData.email.trim().toLowerCase() &&
-            user.password === formData.password
-        )
+        const user = findUserByEmail(formData.email)
 
-        if (!user) {
+        if (!user || user.password !== formData.password) {
             setLoginError("Invalid email or password")
             return;
         }

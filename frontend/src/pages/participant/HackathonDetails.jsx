@@ -1,5 +1,6 @@
 
 import { useParams, Link } from "react-router";
+import { getParticipantHackathons } from "../../data/hackathons/hackathonStore";
 
 function HackathonDetails() {
   // Read the hackathon ID from URL
@@ -7,6 +8,7 @@ function HackathonDetails() {
 
   // Temporary sample hackathon data
   const hackathons = [
+    ...getParticipantHackathons(),
     {
       id: 1,
       title: "AI Innovation Challenge",
@@ -131,14 +133,14 @@ function HackathonDetails() {
 
   // Check registration availability
   const registrationNotStarted =
-    today < hackathon.registrationStart;
+    hackathon.registrationNotStarted ?? (today < hackathon.registrationStart);
 
   const registrationOpen =
-    today >= hackathon.registrationStart &&
-    today <= hackathon.registrationEnd;
+    hackathon.registrationOpen ??
+    (today >= hackathon.registrationStart && today <= hackathon.registrationEnd);
 
   const registrationClosed =
-    today > hackathon.registrationEnd;
+    hackathon.registrationClosed ?? (today > hackathon.registrationEnd);
 
   // Check hackathon status
   const isOngoing = hackathon.status === "Ongoing";
@@ -159,6 +161,9 @@ function HackathonDetails() {
         </div>
 
         <div className="card bg-base-100 shadow-md">
+          {hackathon.bannerUrl && (
+            <img src={hackathon.bannerUrl} alt="" className="w-full max-h-64 object-cover" />
+          )}
           <div className="card-body">
 
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -171,9 +176,9 @@ function HackathonDetails() {
               </span>
             </div>
 
-            <p className="mt-2 font-medium text-primary">
+            {hackathon.category && <p className="mt-2 font-medium text-primary">
               {hackathon.category}
-            </p>
+            </p>}
 
             <p className="mt-3 text-base-content/70">
               {hackathon.description}
@@ -197,7 +202,7 @@ function HackathonDetails() {
                 Eligibility
               </p>
               <h3 className="font-semibold">
-                {hackathon.eligibility}
+                {hackathon.eligibility || "Not specified"}
               </h3>
             </div>
           </div>
@@ -287,11 +292,11 @@ function HackathonDetails() {
         <div className="card bg-base-100 shadow-md">
           <div className="card-body">
 
-            <ul className="list-disc space-y-3 pl-5">
+            {hackathon.rules.length > 0 ? <ul className="list-disc space-y-3 pl-5">
               {hackathon.rules.map((rule, index) => (
                 <li key={index}>{rule}</li>
               ))}
-            </ul>
+            </ul> : <p>No rules specified.</p>}
 
           </div>
         </div>

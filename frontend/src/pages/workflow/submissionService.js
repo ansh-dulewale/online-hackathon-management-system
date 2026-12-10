@@ -1,4 +1,4 @@
-import { submissions } from "./mockData";
+import { submissions } from "./mockData.js";
 
 const STORAGE_KEY = "hackathon_submissions";
 
@@ -187,6 +187,23 @@ export const areResultsPublished = (hackathonId) => {
             item => item.resultPublished === true
         );
 };
+
+export function getPublishedRankings(hackathonId) {
+    const submissions = getSubmissionsByHackathon(hackathonId);
+    if (!submissions.every(item => item.resultPublished === true && item.evaluation)) {
+        return [];
+    }
+
+    return submissions
+        .map(({ submissionId, rank, teamName, projectTitle, evaluation }) => ({
+            submissionId,
+            rank,
+            teamName,
+            projectTitle,
+            score: evaluation.totalScore
+        }))
+        .sort((a, b) => a.rank - b.rank);
+}
 
 export const publishResults = (hackathonId) => {
 

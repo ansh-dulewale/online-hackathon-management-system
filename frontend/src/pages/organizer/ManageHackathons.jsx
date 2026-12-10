@@ -1,51 +1,12 @@
 import React from "react";
 import { Link } from "react-router";
+import { getOrganizerHackathons } from "../../data/hackathons/hackathonStore";
 
 import OrganizerSidebar from "../../Components/Organizer/OrganizerSidebar";
+import { getEventRegistrations } from "../workflow/teamService";
 
 function ManageHackathons() {
-  // Static mock data based on hackathons and registrations tables
-  const hackathons = [
-    {
-      hackathon_id: 1,
-      title: "AI Innovation Challenge",
-      registration_start: "2026-12-01",
-      registration_end: "2026-12-12",
-      start_date: "2026-12-15",
-      end_date: "2026-12-17",
-      team_size_min: 2,
-      team_size_max: 4,
-      registration_fee: 0,
-      status: "OPEN",
-      participants: 80,
-    },
-    {
-      hackathon_id: 2,
-      title: "Web Development Hackathon",
-      registration_start: "2026-12-05",
-      registration_end: "2026-12-18",
-      start_date: "2026-12-20",
-      end_date: "2026-12-22",
-      team_size_min: 1,
-      team_size_max: 3,
-      registration_fee: 100,
-      status: "DRAFT",
-      participants: 0,
-    },
-    {
-      hackathon_id: 3,
-      title: "Cyber Security Challenge",
-      registration_start: "2026-11-01",
-      registration_end: "2026-11-15",
-      start_date: "2026-11-20",
-      end_date: "2026-11-22",
-      team_size_min: 2,
-      team_size_max: 5,
-      registration_fee: 50,
-      status: "COMPLETED",
-      participants: 100,
-    },
-  ];
+  const hackathons = getOrganizerHackathons();
 
   const getStatusBadge = (status) => {
     const styles = {
@@ -126,7 +87,8 @@ function ManageHackathons() {
                           {hackathon.team_size_min} - {hackathon.team_size_max}
                         </td>
 
-                        <td>{hackathon.participants}</td>
+                        <td>{getEventRegistrations(hackathon.hackathon_id)
+                          .reduce((total, team) => total + team.members.length, hackathon.participants)}</td>
 
                         <td>
                           {hackathon.registration_fee === 0

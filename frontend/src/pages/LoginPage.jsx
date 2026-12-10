@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import users from '../data/users'
+import { findUserByEmail } from '../data/users'
 import Google from '../assets/Images/Register/Google.png';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 function LoginPage() {
     const navigate = useNavigate()
+    const { state } = useLocation()
     const { login } = useAuth()
 
     const [formData, setFormData] = useState({
@@ -52,12 +53,9 @@ function LoginPage() {
 
         if (!validateForm()) return;
 
-        const user = users.find(user =>
-            user.email.toLowerCase() === formData.email.trim().toLowerCase() &&
-            user.password === formData.password
-        )
+        const user = findUserByEmail(formData.email)
 
-        if (!user) {
+        if (!user || user.password !== formData.password) {
             setLoginError("Invalid email or password")
             return;
         }
@@ -71,7 +69,10 @@ function LoginPage() {
 
         login(loggedInUser)
 
-        if (loggedInUser.role === "ORGANIZER") {
+        if (state?.returnTo?.startsWith("/") && !state.returnTo.startsWith("//") &&
+            (!state.allowedRoles || state.allowedRoles.includes(loggedInUser.role))) {
+            navigate(state.returnTo, { replace: true });
+        } else if (loggedInUser.role === "ORGANIZER") {
             navigate("/organizer/dashboard", { replace: true });
         } else if (loggedInUser.role === "PARTICIPANT") {
             navigate("/participant/dashboard", { replace: true });

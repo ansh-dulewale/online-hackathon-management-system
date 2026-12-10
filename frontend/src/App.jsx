@@ -74,11 +74,11 @@ function App() {
         />
         <Route
           path="/participant/hackathons/:id/register"
-          element={<HackathonRegistration />}
+          element={<ProtectedRoute allowedRoles={["PARTICIPANT"]}><HackathonRegistration /></ProtectedRoute>}
         />
         <Route
           path="/participant/registration-confirmation"
-          element={<RegistrationConfirmation />}
+          element={<ProtectedRoute allowedRoles={["PARTICIPANT"]}><RegistrationConfirmation /></ProtectedRoute>}
         />
         <Route
           path="/participant/leaderboard/:id"
@@ -105,54 +105,54 @@ function App() {
           <ProtectedRoute allowedRoles={["ORGANIZER"]}>
             <OrganizerDashboard />
           </ProtectedRoute>} />
-        <Route path="/organizer/hackathons" element={<ManageHackathons />} />
+        <Route path="/organizer/hackathons" element={<ProtectedRoute allowedRoles={["ORGANIZER"]}><ManageHackathons /></ProtectedRoute>} />
         <Route
           path="/organizer/hackathons/create"
-          element={<CreateHackathon />}
+          element={<ProtectedRoute allowedRoles={["ORGANIZER"]}><CreateHackathon /></ProtectedRoute>}
         />
-        <Route path="/organizer/problems" element={<ManageProblems />} />
+        <Route path="/organizer/problems" element={<ProtectedRoute allowedRoles={["ORGANIZER"]}><ManageProblems /></ProtectedRoute>} />
         <Route
           path="/organizer/hackathons/:id"
-          element={<HackathonDetailsOrganizer />}
+          element={<ProtectedRoute allowedRoles={["ORGANIZER"]}><HackathonDetailsOrganizer /></ProtectedRoute>}
         />
         <Route
           path="/organizer/problems/create"
-          element={<CreateProblemStatement />}
+          element={<ProtectedRoute allowedRoles={["ORGANIZER"]}><CreateProblemStatement /></ProtectedRoute>}
         />
 
         {/* Team Management */}
         {/* CreateTeam */}
         <Route
           path="/participant/hackathons/:id/create-team"
-          element={<CreateTeam />} />
+          element={<ProtectedRoute allowedRoles={["PARTICIPANT"]}><CreateTeam /></ProtectedRoute>} />
 
         <Route
           path="/participant/hackathons/:id/join-team"
-          element={<JoinTeam />} />
+          element={<ProtectedRoute allowedRoles={["PARTICIPANT"]}><JoinTeam /></ProtectedRoute>} />
 
         <Route
           path="/participant/hackathons/:id/manage-team"
-          element={<ManageTeam />}
+          element={<ProtectedRoute allowedRoles={["PARTICIPANT"]}><ManageTeam /></ProtectedRoute>}
         />
 
         <Route
           path="/organizer/hackathons/:id/submissions"
-          element={<Submissions />}
+          element={<ProtectedRoute allowedRoles={["ORGANIZER"]}><Submissions /></ProtectedRoute>}
         />
 
         <Route
           path="/organizer/hackathons/:id/submissions/:submissionId"
-          element={<SubmissionDetails />}
+          element={<ProtectedRoute allowedRoles={["ORGANIZER"]}><SubmissionDetails /></ProtectedRoute>}
         />
 
         <Route
           path="/organizer/hackathons/:id/submissions/:submissionId/evaluate"
-          element={<Evaluation />}
+          element={<ProtectedRoute allowedRoles={["ORGANIZER"]}><Evaluation /></ProtectedRoute>}
         />
 
         <Route
           path="/organizer/hackathons/:id/results"
-          element={<Results />}
+          element={<ProtectedRoute allowedRoles={["ORGANIZER"]}><Results /></ProtectedRoute>}
         />
 
       </Routes>

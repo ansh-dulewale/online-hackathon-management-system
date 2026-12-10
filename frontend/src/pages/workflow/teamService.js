@@ -38,6 +38,75 @@ export const getUserTeam = (hackathonId, userId) => {
     );
 };
 
+export const canJoinTeam = (team, user) =>
+    !team.registration || team.registration.memberEmails.includes(user.email.toLowerCase());
+
+export const getEventRegistrations = hackathonId =>
+    getTeamsByHackathon(hackathonId).filter(team => team.registration);
+
+export const getTeamInvitation = (hackathonId, email) =>
+    getEventRegistrations(hackathonId).find(team =>
+        team.registration.memberEmails.includes(email.toLowerCase())
+    );
+
+export function registerTeam(hackathon, captain, teamName, memberEmails) {
+    const name = teamName.trim();
+    const emails = memberEmails.map(email => email.trim().toLowerCase()).filter(Boolean);
+    const allEmails = [captain.email.toLowerCase(), ...emails];
+    if (!name) {
+        throw new Error("Enter a team name.");
+    }
+    if (new Set(allEmails).size !== allEmails.length) {
+        throw new Error("The same email address cannot be entered more than once.");
+    }
+    if (allEmails.length < hackathon.teamSizeMin || allEmails.length > hackathon.teamSizeMax) {
+        throw new Error(`Enter a roster of ${hackathon.teamSizeMin} to ${hackathon.teamSizeMax} people, including the captain.`);
+    }
+
+    const teams = getTeams();
+    const existingTeam = getUserTeam(hackathon.id, captain.userId);
+    if (existingTeam && (existingTeam.registration ||
+        existingTeam.createdBy !== captain.userId ||
+        existingTeam.teamName.toLowerCase() !== name.toLowerCase())) {
+        throw new Error("You already belong to a team in this hackathon. Captains can register an existing team using its current name.");
+    }
+    if (existingTeam?.members.some(member => !allEmails.includes(member.email.toLowerCase()))) {
+        throw new Error("Include all current members when registering your existing team.");
+    }
+    const conflictingTeam = teams.some(team => team.hackathonId === hackathon.id &&
+        team.teamId !== existingTeam?.teamId &&
+        [...team.members.map(member => member.email.toLowerCase()), ...(team.registration?.memberEmails ?? [])]
+            .some(email => allEmails.includes(email)));
+    if (conflictingTeam) {
+        throw new Error("A roster email already belongs to another team or invitation in this hackathon.");
+    }
+
+    const registration = {
+        hackathonId: hackathon.id,
+        hackathonTitle: hackathon.title,
+        teamName: existingTeam?.teamName ?? name,
+        leaderName: captain.name,
+        leaderEmail: captain.email,
+        memberEmails: emails,
+        registeredAt: new Date().toISOString()
+    };
+
+    if (existingTeam) {
+        saveTeams(teams.map(team => team.teamId === existingTeam.teamId ? { ...team, registration } : team));
+    } else {
+        createTeam({
+            teamId: Math.max(Date.now(), ...teams.map(team => team.teamId + 1)),
+            hackathonId: hackathon.id,
+            teamName: name,
+            createdBy: captain.userId,
+            createdAt: registration.registeredAt,
+            registration
+        }, captain);
+    }
+
+    return registration;
+}
+
 // Create a new team
 export const createTeam = (team, currentUser) => {
 
@@ -60,6 +129,10 @@ export const createTeam = (team, currentUser) => {
         throw new Error(
             "You already belong to a team in this hackathon."
         );
+    }
+
+    if (getTeamInvitation(team.hackathonId, currentUser.email)) {
+        throw new Error("Your email is already listed on a team registration for this hackathon.");
     }
 
     const newTeam = {
@@ -93,6 +166,11 @@ export const joinTeam = (teamId, user, maxTeamSize) => {
 
     if (!team) {
         throw new Error("Team not found.");
+    }
+
+    const invitation = getTeamInvitation(team.hackathonId, user.email);
+    if (!canJoinTeam(team, user) || (invitation && invitation.teamId !== team.teamId)) {
+        throw new Error("Sign in with an email listed on this team's registration.");
     }
 
     // Check existing membership
@@ -155,9 +233,16 @@ export const removeMember = (
         );
     }
 
+    const removedMember = team.members.find(member => member.userId === memberId);
     team.members = team.members.filter(
         member => member.userId !== memberId
     );
+
+    if (team.registration && removedMember) {
+        team.registration.memberEmails = team.registration.memberEmails.filter(
+            email => email !== removedMember.email.toLowerCase()
+        );
+    }
 
     saveTeams(teams);
 
@@ -198,6 +283,12 @@ export const leaveTeam = (teamId, userId) => {
     team.members = team.members.filter(
         item => item.userId !== userId
     );
+
+    if (team.registration) {
+        team.registration.memberEmails = team.registration.memberEmails.filter(
+            email => email !== member.email.toLowerCase()
+        );
+    }
 
     saveTeams(teams);
 

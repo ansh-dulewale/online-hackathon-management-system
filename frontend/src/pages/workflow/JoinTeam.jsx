@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router";
-import { hackathons, secondUser } from "./mockData";
+import { useAuth } from "../../context/AuthContext";
+import { getParticipantEvent } from "../../data/hackathons/participantEvents";
 import {
+    canJoinTeam,
     getTeamsByHackathon,
     getUserTeam,
     joinTeam
@@ -11,19 +13,18 @@ function JoinTeam() {
 
     const { id } = useParams();
 
-    const hackathon = hackathons.find(
-        item => item.hackathonId === Number(id)
-    );
+    const { user } = useAuth();
+    const hackathon = getParticipantEvent(id);
 
     const [teams, setTeams] = useState(
-        () => getTeamsByHackathon(id)
+        () => getTeamsByHackathon(id).filter(team => canJoinTeam(team, user))
     );
 
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
     const [joinedTeam, setJoinedTeam] = useState(
-        () => getUserTeam(id, secondUser.userId)
+        () => getUserTeam(id, user.userId)
     );
 
     const handleJoin = (teamId) => {
@@ -35,13 +36,13 @@ function JoinTeam() {
 
             const team = joinTeam(
                 teamId,
-                secondUser,
+                user,
                 hackathon.teamSizeMax
             );
 
             setJoinedTeam(team);
 
-            setTeams(getTeamsByHackathon(id));
+            setTeams(getTeamsByHackathon(id).filter(team => canJoinTeam(team, user)));
 
             setSuccess(
                 `Successfully joined ${team.teamName}!`
@@ -83,7 +84,7 @@ function JoinTeam() {
                 </p>
 
                 <div className="alert mb-6">
-                    Testing as: {secondUser.name}
+                    Signed in as: {user.name}
                 </div>
 
                 {error && (
@@ -106,7 +107,7 @@ function JoinTeam() {
                     </span>
 
                     <Link
-                        to={`/participant/hackathons/${id}/manage-team?user=${secondUser.userId}`}
+                        to={`/participant/hackathons/${id}/manage-team`}
                         className="btn btn-primary btn-sm"
                     >
                         Manage Team

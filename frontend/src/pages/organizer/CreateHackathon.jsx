@@ -1,19 +1,24 @@
 
 import React, { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { createHackathon } from "../../data/hackathons/hackathonStore";
 
 import OrganizerSidebar from "../../Components/Organizer/OrganizerSidebar";
 
 function CreateHackathon() {
+  const navigate = useNavigate();
 
   const [message, setMessage] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    setMessage(
-      "Demo form submitted successfully. No data has been saved."
-    );
+    try {
+      createHackathon(new FormData(e.currentTarget));
+      navigate("/organizer/hackathons");
+    } catch (error) {
+      setMessage(error.message);
+    }
   };
 
   return (
@@ -261,7 +266,7 @@ function CreateHackathon() {
 
                   <select
                     name="status"
-                    defaultValue="DRAFT"
+                    defaultValue="OPEN"
                     className="select select-bordered w-full"
                   >
                     <option value="DRAFT">Draft</option>
@@ -270,11 +275,14 @@ function CreateHackathon() {
                     <option value="COMPLETED">Completed</option>
                     <option value="CANCELLED">Cancelled</option>
                   </select>
+                  <p className="text-sm text-base-content/70 mt-1">
+                    Draft and cancelled events are hidden from participants.
+                  </p>
                 </div>
 
                 {/* Message */}
                 {message && (
-                  <div className="alert alert-success">
+                  <div role="alert" className="alert alert-error">
                     {message}
                   </div>
                 )}

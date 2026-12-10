@@ -1,11 +1,12 @@
 
-import { Link, useLocation } from "react-router";
+import { Link, useSearchParams } from "react-router";
+import { useAuth } from "../../context/AuthContext";
+import { getUserTeam } from "../workflow/teamService";
 
 function RegistrationConfirmation() {
-  const location = useLocation();
-
-  // Get registration details sent from the registration page
-  const registration = location.state?.registration;
+  const [searchParams] = useSearchParams();
+  const { user } = useAuth();
+  const registration = getUserTeam(searchParams.get("event"), user.userId)?.registration;
 
   // If someone opens this page directly
   if (!registration) {
@@ -80,7 +81,7 @@ function RegistrationConfirmation() {
 
               <div>
                 <p className="text-sm text-base-content/60">
-                  Invited Members
+                  Invited Emails
                 </p>
 
                 {registration.memberEmails.length > 0 ? (
@@ -90,7 +91,7 @@ function RegistrationConfirmation() {
                     ))}
                   </ul>
                 ) : (
-                  <p>No members invited.</p>
+                  <p>No teammate emails listed.</p>
                 )}
               </div>
 
@@ -108,8 +109,15 @@ function RegistrationConfirmation() {
             <div className="divider"></div>
 
             <Link
-              to="/participant/dashboard"
+              to={`/participant/hackathons/${registration.hackathonId}/manage-team`}
               className="btn btn-primary w-full"
+            >
+              Manage Team
+            </Link>
+
+            <Link
+              to="/participant/dashboard"
+              className="btn btn-outline w-full"
             >
               Go to Dashboard
             </Link>

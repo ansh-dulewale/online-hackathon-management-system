@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router";
-import { hackathons, currentUser } from "./mockData";
+import { useAuth } from "../../context/AuthContext";
+import { getParticipantEvent } from "../../data/hackathons/participantEvents";
 import { createTeam } from "./teamService";
 
 function CreateTeam() {
 
     const { id } = useParams();
 
-    const hackathon = hackathons.find(
-        (item) => item.hackathonId === Number(id)
-    );
+    const { user } = useAuth();
+    const hackathon = getParticipantEvent(id);
 
     const [teamName, setTeamName] = useState("");
     const [teamLogoUrl, setTeamLogoUrl] = useState("");
@@ -31,10 +31,10 @@ function CreateTeam() {
 
         const newTeam = {
             teamId: Date.now(),
-            hackathonId: hackathon.hackathonId,
+            hackathonId: hackathon.id,
             teamName: teamName.trim(),
             teamLogoUrl: teamLogoUrl.trim(),
-            createdBy: currentUser.userId,
+            createdBy: user.userId,
             createdAt: new Date().toISOString()
         };
 
@@ -42,7 +42,7 @@ function CreateTeam() {
 
             const savedTeam = createTeam(
                 newTeam,
-                currentUser
+                user
             );
 
             setCreatedTeam(savedTeam);
@@ -175,11 +175,11 @@ function CreateTeam() {
                             </h2>
 
                             <p className="font-semibold">
-                                {currentUser.name}
+                                {user.name}
                             </p>
 
                             <p className="text-base-content/70">
-                                {currentUser.email}
+                                {user.email}
                             </p>
 
                             <div className="badge badge-primary">

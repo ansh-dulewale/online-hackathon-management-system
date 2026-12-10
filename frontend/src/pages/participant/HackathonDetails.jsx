@@ -1,6 +1,7 @@
 
 import { useParams, Link } from "react-router";
 import { getParticipantHackathons } from "../../data/hackathons/hackathonStore";
+import { getProblemsForHackathon } from "../../data/hackathons/problemStore";
 
 function HackathonDetails() {
   // Read the hackathon ID from URL
@@ -145,6 +146,7 @@ function HackathonDetails() {
   // Check hackathon status
   const isOngoing = hackathon.status === "Ongoing";
   const isCompleted = hackathon.status === "Completed";
+  const problems = getProblemsForHackathon(hackathon.id);
 
   return (
     <div className="min-h-screen bg-base-200 px-4 py-8 md:px-10">
@@ -282,6 +284,30 @@ function HackathonDetails() {
           </div>
         </div>
       </div>
+
+      {problems.length > 0 && (
+        <section className="mb-8" aria-labelledby="problem-statements">
+          <h2 id="problem-statements" className="mb-5 text-2xl font-bold">
+            Problem Statements
+          </h2>
+          <div className="grid gap-4">
+            {problems.map(problem => (
+              <article key={problem.problem_id} className="card bg-base-100 shadow-md">
+                <div className="card-body">
+                  <h3 className="card-title">{problem.title}</h3>
+                  <p className="whitespace-pre-line">{problem.description}</p>
+                  {problem.requirements && (
+                    <div>
+                      <h4 className="font-semibold">Requirements</h4>
+                      <p className="whitespace-pre-line">{problem.requirements}</p>
+                    </div>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Rules */}
       <div className="mb-8">

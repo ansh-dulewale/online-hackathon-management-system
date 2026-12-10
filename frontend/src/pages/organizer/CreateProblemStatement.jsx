@@ -1,10 +1,13 @@
 
 import React, { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { getOrganizerHackathons } from "../../data/hackathons/hackathonStore";
+import { createProblemStatement } from "../../data/hackathons/problemStore";
 
 import OrganizerSidebar from "../../Components/Organizer/OrganizerSidebar";
 
 function CreateProblemStatement() {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     hackathon_id: "",
     title: "",
@@ -14,22 +17,7 @@ function CreateProblemStatement() {
 
   const [message, setMessage] = useState("");
 
-  // Temporary mock data
-  // Later, this will come from the backend.
-  const hackathons = [
-    {
-      hackathon_id: 1,
-      title: "AI Innovation Challenge",
-    },
-    {
-      hackathon_id: 2,
-      title: "Web Development Hackathon",
-    },
-    {
-      hackathon_id: 3,
-      title: "Cyber Security Challenge",
-    },
-  ];
+  const hackathons = getOrganizerHackathons();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -45,30 +33,12 @@ function CreateProblemStatement() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!formData.hackathon_id) {
-      setMessage("Please select a hackathon.");
-      return;
+    try {
+      createProblemStatement(formData);
+      navigate("/organizer/problems");
+    } catch (error) {
+      setMessage(error.message);
     }
-
-    if (!formData.title.trim() || !formData.description.trim()) {
-      setMessage("Please fill in all required fields.");
-      return;
-    }
-
-    // Demo submission only. No database operation yet.
-    console.log("Problem Statement Data:", {
-      ...formData,
-      hackathon_id: Number(formData.hackathon_id),
-    });
-
-    setMessage("Problem statement submitted successfully (Demo only).");
-
-    setFormData({
-      hackathon_id: "",
-      title: "",
-      description: "",
-      requirements: "",
-    });
   };
 
   return (
@@ -190,13 +160,7 @@ function CreateProblemStatement() {
 
                 {/* Feedback */}
                 {message && (
-                  <div
-                    className={`alert ${
-                      message.includes("successfully")
-                        ? "alert-success"
-                        : "alert-error"
-                    }`}
-                  >
+                  <div role="alert" className="alert alert-error">
                     {message}
                   </div>
                 )}

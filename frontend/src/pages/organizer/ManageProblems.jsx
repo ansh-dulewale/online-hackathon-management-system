@@ -1,44 +1,17 @@
 
 import React from "react";
 import { Link } from "react-router";
+import { getOrganizerHackathons } from "../../data/hackathons/hackathonStore";
+import { getProblemStatements } from "../../data/hackathons/problemStore";
 
 import OrganizerSidebar from "../../Components/Organizer/OrganizerSidebar";
 
 function ManageProblems() {
 
-  // Static mock data based on problem_statements table
-  const problems = [
-    {
-      problem_id: 1,
-      hackathon_id: 101,
-      title: "AI-Based Healthcare Assistant",
-      hackathon: "AI Innovation Challenge",
-      description:
-        "Build an AI-powered healthcare assistant that helps users understand health-related queries.",
-      requirements:
-        "React, Java, Spring Boot, MySQL",
-    },
-    {
-      problem_id: 2,
-      hackathon_id: 101,
-      title: "Smart Traffic Management",
-      hackathon: "AI Innovation Challenge",
-      description:
-        "Develop a smart traffic management solution to reduce congestion using real-time data.",
-      requirements:
-        "Java, Python, Machine Learning",
-    },
-    {
-      problem_id: 3,
-      hackathon_id: 102,
-      title: "Secure Online Payment System",
-      hackathon: "Web Development Hackathon",
-      description:
-        "Create a secure online payment platform with transaction tracking.",
-      requirements:
-        "React, Node.js, MySQL",
-    },
-  ];
+  const problems = getProblemStatements();
+  const hackathonTitles = new Map(
+    getOrganizerHackathons().map(event => [event.hackathon_id, event.title])
+  );
 
   return (
     <div className="min-h-screen bg-base-200 px-4 py-8 md:px-10">
@@ -104,7 +77,7 @@ function ManageProblems() {
                         </td>
 
                         <td className="min-w-44">
-                          {problem.hackathon}
+                          {hackathonTitles.get(problem.hackathon_id) ?? "Unknown hackathon"}
                         </td>
 
                         <td className="min-w-64 max-w-xs">

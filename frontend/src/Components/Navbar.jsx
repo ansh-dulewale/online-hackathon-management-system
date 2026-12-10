@@ -1,13 +1,24 @@
 
-import { Link, useLocation } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { useAuth } from "../context/AuthContext"
 import ProfilePhoto from "../assets/Images/Profile/profile.jpg"
 
 function Navbar() {
-  const location = useLocation();
 
-  // Temporary frontend login state
-  // Replace this with actual authentication state later
-  const isLoggedIn = location.pathname.startsWith("/participant");
+  const { user, logout } = useAuth();
+  const navigate = useNavigate()
+
+  const isLoggedIn = !!user
+
+  const dashboardPath =
+    user?.role === "ORGANIZER" ?
+      "/organizer/dashboard"
+      : "/participant/dashboard";
+
+  const handleLogout = () => {
+    logout()
+    navigate("/", { replace: true })
+  }
 
   return (
     <nav className="bg-base-100 shadow-md">
@@ -16,7 +27,7 @@ function Navbar() {
         {/* Website Logo */}
         <div className="flex-1">
           <Link
-            to={isLoggedIn ? "/participant/dashboard" : "/"}
+            to={isLoggedIn ? dashboardPath : "/"}
             className="text-2xl font-bold text-primary"
           >
             Hackofy
@@ -29,35 +40,57 @@ function Navbar() {
 
             {isLoggedIn ? (
               <>
-                <li>
-                  <Link to="/participant/hackathons">
-                    Browse Hackathons
-                  </Link>
-                </li>
 
+                {/* Participant Navigation */}
+                {user.role === "PARTICIPANT" && (
+                  <li>
+                    <Link to="/participant/hackathons">
+                      Browse Hackathons
+                    </Link>
+                  </li>
+                )}
+
+                {/* Dashboard */}
                 <li>
-                  <Link to="/participant/dashboard">
+                  <Link to={dashboardPath}>
                     Dashboard
                   </Link>
                 </li>
 
+                {/* Profile */}
                 <li>
-                  <Link
-                    to="/"
+                  <Link to="/profile" className="p-1">
+                    <img
+                      src={ProfilePhoto}
+                      alt="Profile"
+                      className="w-10 h-10 rounded-full object-cover"
+                    />
+                  </Link>
+                </li>
+
+                {/* Logout */}
+                <li>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
                     className="btn btn-error btn-sm text-white"
                   >
                     Logout
-                  </Link>
+                  </button>
                 </li>
+
               </>
             ) : (
               <>
+
+                {/* Login */}
                 <li>
                   <Link to="/login">
                     Login
                   </Link>
                 </li>
 
+                {/* Register */}
                 <li>
                   <Link
                     to="/register"
@@ -66,9 +99,7 @@ function Navbar() {
                     Register
                   </Link>
                 </li>
-                <li>
-                  <Link to="/profile" className="w-25 h-25 rounded-4xl"><img src={ProfilePhoto} alt="ProfileNavbar"/></Link>
-                </li> 
+
               </>
             )}
 

@@ -39,6 +39,8 @@ import Submissions from './pages/workflow/Submissions';
 import SubmissionDetails from './pages/workflow/SubmissionDetails';
 import Evaluation from './pages/workflow/Evaluation';
 import Results from './pages/workflow/Results';
+import ProtectedRoute from './routes/ProtectedRoute';
+import UnauthorizedPage from './pages/UnAuthorized';
 
 function App() {
   return (
@@ -50,13 +52,20 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/unauthorized"
+          element={<UnauthorizedPage />}
+        />
 
 
 
         {/* Participant Pages */}
         <Route
           path="/participant/dashboard"
-          element={<ParticipantDashboard />}
+          element={
+            <ProtectedRoute allowedRoles={["PARTICIPANT"]}>
+              <ParticipantDashboard />
+            </ProtectedRoute>}
         />
         <Route path="/participant/hackathons" element={<BrowseHackathons />} />
         <Route
@@ -76,17 +85,26 @@ function App() {
           element={<ParticipantLeaderboard />}
         />
 
-        
+
 
         {/* Profile */}
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/profile/edit-profile" element={<EditProfile/>}/>
-        <Route path="/profile/upload-profile-photo" element={<ProfileImageUpload/>}/>
+        <Route path="/profile" element={
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>} />
+        <Route path="/edit-profile" element={
+          <ProtectedRoute>
+            <EditProfile />
+          </ProtectedRoute>} />
+        <Route path="/upload-profile-photo" element={<ProfileImageUpload />} />
 
-        
+
 
         {/* Organizer Pages */}
-        <Route path="/organizer/dashboard" element={<OrganizerDashboard />} />
+        <Route path="/organizer/dashboard" element={
+          <ProtectedRoute allowedRoles={["ORGANIZER"]}>
+            <OrganizerDashboard />
+          </ProtectedRoute>} />
         <Route path="/organizer/hackathons" element={<ManageHackathons />} />
         <Route
           path="/organizer/hackathons/create"
@@ -101,42 +119,42 @@ function App() {
           path="/organizer/problems/create"
           element={<CreateProblemStatement />}
         />
-      
+
         {/* Team Management */}
-        {/* CreateTeam */}    
-         <Route 
-         path="/participant/hackathons/:id/create-team" 
-         element={<CreateTeam />}/>
-
-        <Route 
-        path="/participant/hackathons/:id/join-team" 
-        element={<JoinTeam />}/>
+        {/* CreateTeam */}
+        <Route
+          path="/participant/hackathons/:id/create-team"
+          element={<CreateTeam />} />
 
         <Route
-        path="/participant/hackathons/:id/manage-team"
-        element={<ManageTeam />}
+          path="/participant/hackathons/:id/join-team"
+          element={<JoinTeam />} />
+
+        <Route
+          path="/participant/hackathons/:id/manage-team"
+          element={<ManageTeam />}
         />
 
         <Route
-        path="/organizer/hackathons/:id/submissions"
-        element={<Submissions />}
+          path="/organizer/hackathons/:id/submissions"
+          element={<Submissions />}
         />
 
         <Route
-        path="/organizer/hackathons/:id/submissions/:submissionId"
-        element={<SubmissionDetails />}
+          path="/organizer/hackathons/:id/submissions/:submissionId"
+          element={<SubmissionDetails />}
         />
 
         <Route
-        path="/organizer/hackathons/:id/submissions/:submissionId/evaluate"
-        element={<Evaluation />}
+          path="/organizer/hackathons/:id/submissions/:submissionId/evaluate"
+          element={<Evaluation />}
         />
 
         <Route
-        path="/organizer/hackathons/:id/results"
-        element={<Results />}
+          path="/organizer/hackathons/:id/results"
+          element={<Results />}
         />
-        
+
       </Routes>
 
       <Footer />
